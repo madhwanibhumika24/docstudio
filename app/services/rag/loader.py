@@ -1,19 +1,13 @@
-from pypdf import PdfReader
+from langchain_community.document_loaders import PyPDFLoader
 
 
-def extract_text(pdf_path: str) -> str:
+def load_pdf(file_path: str):
     """
-    Extract all text from a PDF.
+    Load a PDF and return LangChain Document objects.
     """
 
-    reader = PdfReader(pdf_path)
+    loader = PyPDFLoader(file_path)
 
-    text = ""
+    documents = loader.load()
 
-    for page in reader.pages:
-        page_text = page.extract_text()
-
-        if page_text:
-            text += page_text + "\n"
-
-    return text
+    return documents
