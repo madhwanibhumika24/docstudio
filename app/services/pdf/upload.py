@@ -1,5 +1,5 @@
-from fastapi import UploadFile, HTTPException
 from pathlib import Path
+from fastapi import UploadFile, HTTPException
 import uuid
 
 UPLOAD_DIR = Path("app/storage/uploads")
@@ -15,16 +15,44 @@ async def save_pdf(file: UploadFile):
 
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-    file_name = f"{uuid.uuid4()}.pdf"
+    filename = f"{uuid.uuid4()}.pdf"
 
-    file_path = UPLOAD_DIR / file_name
+    filepath = UPLOAD_DIR / filename
 
-    with open(file_path, "wb") as pdf:
+    with open(filepath, "wb") as pdf:
         pdf.write(await file.read())
 
     return {
         "message": "PDF uploaded successfully.",
-        "original_name": file.filename,
-        "saved_name": file_name,
-        "path": str(file_path)
+        "filename": filename
+    }
+
+
+def get_all_documents():
+
+    documents = []
+
+    for file in UPLOAD_DIR.glob("*.pdf"):
+
+        documents.append({
+            "filename": file.name,
+            "size_kb": round(file.stat().st_size / 1024, 2)
+        })
+
+    return documents
+
+def delete_pdf(filename: str):
+
+    file_path = UPLOAD_DIR / filename
+
+    if not file_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="PDF not found."
+        )
+
+    file_path.unlink()
+
+    return {
+        "message": "PDF deleted successfully."
     }
